@@ -69,7 +69,8 @@ public class AuthService {
      * Crée le premier compte administrateur (appelé au démarrage si aucun user).
      */
     public void createDefaultAdminIfNotExists() {
-        if (userRepository.count() == 0) {
+        java.util.Optional<User> existing = userRepository.findByUsername("admin");
+        if (existing.isEmpty()) {
             User admin = User.builder()
                 .username("admin")
                 .email("admin@desktech.local")
@@ -78,6 +79,11 @@ public class AuthService {
                 .build();
             userRepository.save(admin);
             log.info("Compte admin par défaut créé — username: admin / password: Admin@2025!");
+        } else {
+            User admin = existing.get();
+            admin.setPassword(passwordEncoder.encode("Admin@2025!"));
+            userRepository.save(admin);
+            log.info("Mot de passe admin réinitialisé avec succès — username: admin / password: Admin@2025!");
         }
     }
 
