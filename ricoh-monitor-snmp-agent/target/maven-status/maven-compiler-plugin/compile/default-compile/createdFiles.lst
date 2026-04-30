@@ -1,0 +1,11 @@
+com\desktech\ricohsnmp\controller\PrinterController.class
+com\desktech\ricohsnmp\entity\Printer.class
+com\desktech\ricohsnmp\service\PrinterDataService.class
+com\desktech\ricohsnmp\agent\config\SnmpConfig.class
+com\desktech\ricohsnmp\dto\PrinterDto.class
+com\desktech\ricohsnmp\repository\PrinterRepository.class
+com\desktech\ricohsnmp\service\NetworkScannerService.class
+com\desktech\ricohsnmp\service\SnmpService.class
+com\desktech\ricohsnmp\repository\TonerDataRepository.class
+com\desktech\ricohsnmp\agent\SnmpAgentApplication.class
+com\desktech\ricohsnmp\entity\TonerData.class

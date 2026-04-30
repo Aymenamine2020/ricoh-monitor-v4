@@ -1,0 +1,11 @@
+C:\Users\PC\Downloads\Projets\ricoh-monitor-snmp-agent\src\main\java\com\desktech\ricohsnmp\controller\PrinterController.java
+C:\Users\PC\Downloads\Projets\ricoh-monitor-snmp-agent\src\main\java\com\desktech\ricohsnmp\repository\PrinterRepository.java
+C:\Users\PC\Downloads\Projets\ricoh-monitor-snmp-agent\src\main\java\com\desktech\ricohsnmp\service\PrinterDataService.java
+C:\Users\PC\Downloads\Projets\ricoh-monitor-snmp-agent\src\main\java\com\desktech\ricohsnmp\entity\TonerData.java
+C:\Users\PC\Downloads\Projets\ricoh-monitor-snmp-agent\src\main\java\com\desktech\ricohsnmp\dto\PrinterDto.java
+C:\Users\PC\Downloads\Projets\ricoh-monitor-snmp-agent\src\main\java\com\desktech\ricohsnmp\entity\Printer.java
+C:\Users\PC\Downloads\Projets\ricoh-monitor-snmp-agent\src\main\java\com\desktech\ricohsnmp\agent\config\SnmpConfig.java
+C:\Users\PC\Downloads\Projets\ricoh-monitor-snmp-agent\src\main\java\com\desktech\ricohsnmp\service\SnmpService.java
+C:\Users\PC\Downloads\Projets\ricoh-monitor-snmp-agent\src\main\java\com\desktech\ricohsnmp\agent\SnmpAgentApplication.java
+C:\Users\PC\Downloads\Projets\ricoh-monitor-snmp-agent\src\main\java\com\desktech\ricohsnmp\repository\TonerDataRepository.java
+C:\Users\PC\Downloads\Projets\ricoh-monitor-snmp-agent\src\main\java\com\desktech\ricohsnmp\service\NetworkScannerService.java

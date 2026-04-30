@@ -1,0 +1,99 @@
+server:
+  port: 8082
+  servlet:
+    context-path: /api
+
+spring:
+  application:
+    name: ricoh-monitor-snmp-agent
+  
+  datasource:
+    url: jdbc:h2:mem:ricohsnmp
+    driver-class-name: org.h2.Driver
+    username: sa
+    password: 
+  
+  h2:
+    console:
+      enabled: true
+      path: /h2-console
+  
+  jpa:
+    hibernate:
+      ddl-auto: create-drop
+    show-sql: true
+    properties:
+      hibernate:
+        format_sql: true
+
+# SNMP Configuration
+snmp:
+  community: public
+  timeout: 2000
+  retries: 3
+  port: 161
+  # Configuration SNMP V3
+  v3:
+    enabled: true
+    username: "admin"  # À remplacer avec le vrai username
+    auth-protocol: "SHA"  # MD5 ou SHA
+    auth-password: "password"  # À remplacer avec le vrai mot de passe
+    priv-protocol: "AES"  # DES, AES128, AES192, AES256
+    priv-password: "password"  # À remplacer avec le vrai mot de passe
+    security-level: "authPriv"  # noAuthNoPriv, authNoPriv, authPriv
+  
+# Network Scanning
+network:
+  scan:
+    enabled: true
+    interval: 300000  # 5 minutes
+    subnets:
+      - "10.0.11.0/24"  # Réseau d'imprimantes (votre imprimante est ici)
+      - "10.0.49.0/24"  # Votre réseau actuel
+      - "192.168.1.0/24"  # Réseau local standard
+  
+# Ricoh Printer OIDs (adaptés pour votre modèle - DONNÉES RÉELLES)
+ricoh:
+  oids:
+    # OIDs existants qui fonctionnent
+    toner-black: "1.3.6.1.2.1.43.11.1.1.6.1.1"
+    toner-cyan: "1.3.6.1.2.1.43.11.1.1.6.1.2"
+    toner-magenta: "1.3.6.1.2.1.43.11.1.1.6.1.3"
+    toner-yellow: "1.3.6.1.2.1.43.11.1.1.6.1.4"
+    model: "1.3.6.1.2.1.1.1.0"
+    serial: "1.3.6.1.2.1.1.5.0"
+    status: "1.3.6.1.2.1.25.3.5.1.1"
+    total-pages: "1.3.6.1.2.1.43.10.2.1.4.1.1"
+    black-pages: "1.3.6.1.2.1.43.10.2.1.4.1.1"
+    color-pages: "1.3.6.1.2.1.43.10.2.1.4.1.2"
+    sys-up-time: "1.3.6.1.2.1.1.3.0"
+    
+    # NOUVEAUX OIDs pour les niveaux de toner RÉELS (en pourcentage)
+    toner-black-level: "1.3.6.1.2.1.43.11.1.1.9.1.1"
+    toner-cyan-level: "1.3.6.1.2.1.43.11.1.1.9.1.2"
+    toner-magenta-level: "1.3.6.1.2.1.43.11.1.1.9.1.3"
+    toner-yellow-level: "1.3.6.1.2.1.43.11.1.1.9.1.4"
+    
+    # OIDs supplémentaires pour plus de détails
+    toner-black-max: "1.3.6.1.2.1.43.11.1.1.8.1.1"
+    toner-cyan-max: "1.3.6.1.2.1.43.11.1.1.8.1.2"
+    toner-magenta-max: "1.3.6.1.2.1.43.11.1.1.8.1.3"
+    toner-yellow-max: "1.3.6.1.2.1.43.11.1.1.8.1.4"
+
+# Logging
+logging:
+  level:
+    com.desktech.ricohsnmp: DEBUG
+    org.snmp4j: INFO
+  pattern:
+    console: "%d{HH:mm:ss.SSS} [%thread] %-5level %logger{36} - %msg%n"
+
+# Actuator
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics
+  endpoint:
+    health:
+      show-details: always
