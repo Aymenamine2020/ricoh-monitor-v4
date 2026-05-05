@@ -17,82 +17,45 @@ import {
   Download,
   Settings
 } from 'lucide-react';
-// import api from '../api/axiosConfig.js';
+import { apiAuth } from '../api/axiosConfig.js';
 import toast from 'react-hot-toast';
 
 export default function Users() {
-  const [users, setUsers] = useState([
-    {
-      id: 1,
-      username: 'admin',
-      email: 'admin@desktech.com',
-      firstName: 'Jean',
-      lastName: 'Dupont',
-      role: 'admin',
-      status: 'active',
-      lastLogin: '2024-04-23T09:15:00',
-      createdAt: '2024-01-15',
-      phone: '+33 1 23 45 67 89',
-      department: 'IT',
-      permissions: ['read', 'write', 'delete', 'admin']
-    },
-    {
-      id: 2,
-      username: 'jmartin',
-      email: 'j.martin@desktech.com',
-      firstName: 'Julie',
-      lastName: 'Martin',
-      role: 'manager',
-      status: 'active',
-      lastLogin: '2024-04-23T08:30:00',
-      createdAt: '2024-02-01',
-      phone: '+33 1 23 45 67 90',
-      department: 'Administration',
-      permissions: ['read', 'write']
-    },
-    {
-      id: 3,
-      username: 'tbernard',
-      email: 't.bernard@desktech.com',
-      firstName: 'Thomas',
-      lastName: 'Bernard',
-      role: 'technician',
-      status: 'active',
-      lastLogin: '2024-04-22T16:45:00',
-      createdAt: '2024-02-15',
-      phone: '+33 1 23 45 67 91',
-      department: 'Technique',
-      permissions: ['read', 'write']
-    },
-    {
-      id: 4,
-      username: 'sleroy',
-      email: 's.leroy@desktech.com',
-      firstName: 'Sophie',
-      lastName: 'Leroy',
-      role: 'operator',
-      status: 'inactive',
-      lastLogin: '2024-04-20T14:20:00',
-      createdAt: '2024-03-01',
-      phone: '+33 1 23 45 67 92',
-      department: 'Commercial',
-      permissions: ['read']
-    },
-    {
-      id: 5,
-      username: 'mpetit',
-      email: 'm.petit@desktech.com',
-      firstName: 'Marie',
-      lastName: 'Petit',
-      role: 'manager',
-      status: 'active',
-      lastLogin: '2024-04-23T10:00:00',
-      createdAt: '2024-03-15',
-      phone: '+33 1 23 45 67 93',
-      department: 'RH',
-      permissions: ['read', 'write']
+  const [users, setUsers] = useState([]);
+  const [loading, setLoading] = useState(false);
+
+  const fetchUsers = async () => {
+    try {
+      setLoading(true);
+      const response = await apiAuth.get('/users');
+      // Backend returns UserDTO (id, username, email, role, createdAt)
+      // Mapping to frontend expected format
+      const mappedUsers = response.data.map(u => ({
+        id: u.id,
+        username: u.username,
+        email: u.email,
+        firstName: u.username, // Fallback as DB doesn't have names
+        lastName: '',
+        role: u.role ? u.role.toLowerCase() : 'viewer',
+        status: 'active', // Mock status
+        lastLogin: u.createdAt,
+        createdAt: u.createdAt,
+        phone: 'N/A', // Mock
+        department: 'General', // Mock
+        permissions: ['read']
+      }));
+      setUsers(mappedUsers);
+    } catch (error) {
+      console.error('Error fetching users:', error);
+      toast.error('Erreur lors du chargement des utilisateurs');
+    } finally {
+      setLoading(false);
     }
-  ]);
+  };
+
+  useEffect(() => {
+    fetchUsers();
+  }, []);
 
   const [filters, setFilters] = useState({
     search: '',
@@ -179,7 +142,7 @@ export default function Users() {
     technicians: users.filter(u => u.role === 'technician').length
   };
 
-  const handleUserAction = (action, user) => {
+  const handleUserAction = async (action, user) => {
     switch (action) {
       case 'edit':
         setSelectedUser(user);
@@ -187,8 +150,14 @@ export default function Users() {
         break;
       case 'delete':
         if (confirm(`Êtes-vous sûr de vouloir supprimer l'utilisateur ${user.username} ?`)) {
-          setUsers(users.filter(u => u.id !== user.id));
-          toast.success('Utilisateur supprimé avec succès');
+          try {
+            await apiAuth.delete(`/users/${user.id}`);
+            setUsers(users.filter(u => u.id !== user.id));
+            toast.success('Utilisateur supprimé avec succès');
+          } catch (error) {
+            console.error('Error deleting user:', error);
+            toast.error('Erreur lors de la suppression de l\'utilisateur');
+          }
         }
         break;
       case 'toggleStatus':

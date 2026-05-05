@@ -3,11 +3,10 @@ import { FileText, ChevronRight, Droplet } from 'lucide-react';
 import AlertBadge from './AlertBadge';
 
 export default function PrinterCard({ printer }) {
-  // Mock data if some fields are missing from backend
-  const blackToner = printer.tonerBlack !== undefined ? printer.tonerBlack : 80;
-  const cyanToner = printer.tonerCyan !== undefined ? printer.tonerCyan : 65;
-  const bwCount = printer.bwCount !== undefined ? printer.bwCount : 12450;
-  const colorCount = printer.colorCount !== undefined ? printer.colorCount : 3210;
+  const blackToner = printer.lastTonerBlack ?? printer.tonerBlack ?? 0;
+  const cyanToner = printer.lastTonerCyan ?? printer.tonerCyan;
+  const bwCount = printer.lastBwCount ?? printer.blackPagesCount ?? printer.bwCount ?? 0;
+  const colorCount = printer.lastColorCount ?? printer.colorPagesCount ?? printer.colorCount ?? 0;
 
   return (
     <div className="group bg-white rounded-2xl shadow-sm border border-slate-200 p-5 transition-all duration-300 hover:shadow-md hover:border-indigo-200 hover:-translate-y-1">

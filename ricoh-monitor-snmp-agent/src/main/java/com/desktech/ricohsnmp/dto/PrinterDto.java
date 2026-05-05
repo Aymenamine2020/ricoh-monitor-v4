@@ -19,6 +19,7 @@ public class PrinterDto {
     private String name;
     private String model;
     private String serialNumber;
+    private String macAddress;
     private String status;
     private String location;
     private String site;
@@ -49,6 +50,7 @@ public class PrinterDto {
         dto.setName(printer.getName());
         dto.setModel(printer.getModel());
         dto.setSerialNumber(printer.getSerialNumber());
+        dto.setMacAddress(printer.getMacAddress());
         dto.setStatus(printer.getStatus());
         dto.setLocation(printer.getLocation());
         dto.setSite(printer.getSite());

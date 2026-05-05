@@ -231,6 +231,7 @@ public class PrinterDataService {
         printer.setName(dto.getName());
         printer.setModel(dto.getModel());
         printer.setSerialNumber(dto.getSerialNumber());
+        printer.setMacAddress(dto.getMacAddress());
         printer.setStatus(dto.getStatus());
         printer.setLocation(dto.getLocation());
         printer.setSite(dto.getSite());
@@ -246,6 +247,7 @@ public class PrinterDataService {
         printer.setName(dto.getName());
         printer.setModel(dto.getModel());
         printer.setSerialNumber(dto.getSerialNumber());
+        printer.setMacAddress(dto.getMacAddress());
         printer.setStatus(dto.getStatus());
         printer.setLocation(dto.getLocation());
         printer.setSite(dto.getSite());
@@ -264,6 +266,7 @@ public class PrinterDataService {
         printer.setLocation(printerDto.getLocation());
         printer.setModel(printerDto.getModel());
         printer.setSerialNumber(printerDto.getSerialNumber());
+        printer.setMacAddress(printerDto.getMacAddress());
         printer.setStatus("ACTIVE");
         printer.setCreatedAt(LocalDateTime.now());
         printer.setUpdatedAt(LocalDateTime.now());
@@ -302,6 +305,7 @@ public class PrinterDataService {
         printer.setLocation(printerDto.getLocation());
         printer.setModel(printerDto.getModel());
         printer.setSerialNumber(printerDto.getSerialNumber());
+        printer.setMacAddress(printerDto.getMacAddress());
         printer.setStatus(printerDto.getStatus());
         printer.setUpdatedAt(LocalDateTime.now());
         
@@ -386,13 +390,25 @@ public class PrinterDataService {
         log.info("Collecte manuelle des données pour l'imprimante: {} ({})", printer.getName(), printer.getIpAddress());
         
         try {
-            // Utiliser getTonerData qui fonctionne (d'après le diagnostic)
+            // Récupérer d'abord les infos de base (modèle, numéro de série, mac)
+            Optional<PrinterDto> infoOpt = snmpService.getPrinterInfo(printer.getIpAddress());
+            if (infoOpt.isPresent()) {
+                PrinterDto info = infoOpt.get();
+                if (info.getModel() != null && !info.getModel().isEmpty()) printer.setModel(info.getModel());
+                if (info.getSerialNumber() != null && !info.getSerialNumber().isEmpty()) printer.setSerialNumber(info.getSerialNumber());
+                if (info.getMacAddress() != null && !info.getMacAddress().isEmpty()) printer.setMacAddress(info.getMacAddress());
+                if (info.getName() != null && !info.getName().isEmpty()) printer.setName(info.getName());
+                if (info.getStatus() != null && !info.getStatus().equals("unknown")) printer.setStatus(info.getStatus());
+            }
+
+            // Utiliser getTonerData pour les compteurs et niveaux
             Optional<Map<String, Object>> tonerData = snmpService.getTonerData(printer.getIpAddress());
             if (tonerData.isPresent()) {
                 Map<String, Object> data = tonerData.get();
                 
                 // Mettre à jour l'imprimante avec les nouvelles données
                 printer.setLastSeen(LocalDateTime.now());
+                printer.setIsActive(true);
                 
                 Printer savedPrinter = printerRepository.save(printer);
                 

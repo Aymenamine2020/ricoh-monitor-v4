@@ -56,6 +56,8 @@ public class SnmpService {
             pdu.add(new VariableBinding(new OID("1.3.6.1.2.1.43.5.1.1.16.1"))); // printerModel
             pdu.add(new VariableBinding(new OID("1.3.6.1.2.1.43.5.1.1.17.1"))); // printerSerialNumber
             pdu.add(new VariableBinding(new OID("1.3.6.1.2.1.43.5.1.1.1.1"))); // printerStatus
+            pdu.add(new VariableBinding(new OID("1.3.6.1.2.1.2.2.1.6.1"))); // ifPhysAddress (MAC Address)
+            pdu.add(new VariableBinding(new OID("1.3.6.1.2.1.2.2.1.6.2"))); // ifPhysAddress 2
 
             ResponseEvent response = snmp.get(pdu, target);
             if (response.getResponse() != null) {
@@ -173,14 +175,20 @@ public class SnmpService {
         try {
             PrinterDto printer = new PrinterDto();
             printer.setIpAddress(ipAddress);
+            String sysDescr = null;
             
             for (VariableBinding vb : response.getVariableBindings()) {
                 String oid = vb.getOid().toString();
                 String value = vb.getVariable().toString();
                 
+                if ("noSuchInstance".equals(value) || "noSuchObject".equals(value)) {
+                    continue;
+                }
+                
                 switch (oid) {
                     case "1.3.6.1.2.1.1.1.0": // sysDescr
-                        printer.setName(value);
+                        sysDescr = value;
+                        if (printer.getName() == null) printer.setName(value);
                         break;
                     case "1.3.6.1.2.1.1.5.0": // sysName
                         printer.setName(value);
@@ -197,6 +205,20 @@ public class SnmpService {
                     case "1.3.6.1.2.1.43.5.1.1.1.1": // printerStatus
                         printer.setStatus(parseStatus(value));
                         break;
+                    case "1.3.6.1.2.1.2.2.1.6.1": // ifPhysAddress (MAC Address)
+                    case "1.3.6.1.2.1.2.2.1.6.2":
+                        if (printer.getMacAddress() == null || printer.getMacAddress().isEmpty()) {
+                            if (value != null && !value.trim().isEmpty()) {
+                                printer.setMacAddress(parseMacAddress(value));
+                            }
+                        }
+                        break;
+                }
+            }
+            
+            if ((printer.getModel() == null || printer.getModel().isEmpty()) && sysDescr != null) {
+                if (sysDescr.toLowerCase().contains("ricoh")) {
+                    printer.setModel(sysDescr);
                 }
             }
             
@@ -391,6 +413,47 @@ public class SnmpService {
             };
         } catch (Exception e) {
             return "unknown";
+        }
+    }
+
+    /**
+     * Parse l'adresse MAC depuis les données SNMP
+     */
+    private String parseMacAddress(String macValue) {
+        try {
+            if (macValue == null || macValue.trim().isEmpty()) {
+                return null;
+            }
+            
+            // Les adresses MAC SNMP sont souvent en hexadécimal
+            // Format: "0x001122334455" ou "00:11:22:33:44:55"
+            String cleanMac = macValue.trim();
+            
+            // Si le format commence par "0x", le convertir
+            if (cleanMac.startsWith("0x")) {
+                cleanMac = cleanMac.substring(2);
+                // Formatter en format standard MAC
+                StringBuilder formatted = new StringBuilder();
+                for (int i = 0; i < cleanMac.length(); i += 2) {
+                    if (i > 0) {
+                        formatted.append(":");
+                    }
+                    if (i + 1 < cleanMac.length()) {
+                        formatted.append(cleanMac.substring(i, i + 2));
+                    }
+                }
+                return formatted.toString().toUpperCase();
+            }
+            
+            // Si déjà au bon format, le retourner
+            if (cleanMac.matches("^([0-9A-Fa-f]{2}[:-]){5}([0-9A-Fa-f]{2})$")) {
+                return cleanMac.toUpperCase().replace("-", ":");
+            }
+            
+            return cleanMac.toUpperCase();
+        } catch (Exception e) {
+            log.warn("Erreur lors du parsing de l'adresse MAC '{}': {}", macValue, e.getMessage());
+            return null;
         }
     }
 }

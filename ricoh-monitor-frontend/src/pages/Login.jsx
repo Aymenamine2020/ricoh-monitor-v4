@@ -40,13 +40,13 @@ export default function Login() {
 
       <div className="sm:mx-auto sm:w-full sm:max-w-md relative z-10">
         <div className="flex justify-center mb-6">
-          <img src={logo} alt="Desktech Ricoh Logo" className="h-24 w-auto object-contain drop-shadow-sm" />
+          <img src={logo} alt="Desktech Ricoh Logo" className="h-15 w-auto object-contain drop-shadow-sm" />
         </div>
         <h2 className="text-center text-3xl font-extrabold text-slate-900 tracking-tight">
           Desktech Monitor
         </h2>
         <p className="mt-2 text-center text-sm text-slate-600">
-          Supervision centralisée du parc Ricoh
+          Supervision centralisée du parc Ricoh 
         </p>
       </div>
 

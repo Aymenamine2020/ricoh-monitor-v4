@@ -29,6 +29,9 @@ public class Printer {
     @Column(length = 100)
     private String model;
 
+    @Column(name = "serial_number", length = 100)
+    private String serialNumber;
+
     @Column(length = 20)
     @Builder.Default
     private String status = "unknown";

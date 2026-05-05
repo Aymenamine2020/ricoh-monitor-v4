@@ -15,6 +15,7 @@ class PrinterDTO {
     private String macAddress;
     private String name;
     private String model;
+    private String serialNumber;
     private String status;
     private String siteName;
     private LocalDateTime updatedAt;
@@ -56,6 +57,7 @@ class PrinterData {
     private String macAddress;
     private String name;
     private String model;
+    private String serialNumber;
     private String status;
     private Integer bwCount;
     private Integer colorCount;

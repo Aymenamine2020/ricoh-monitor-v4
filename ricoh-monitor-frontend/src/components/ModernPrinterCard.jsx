@@ -1,9 +1,9 @@
 import { useState } from 'react';
-import { 
-  Printer, 
-  AlertTriangle, 
-  CheckCircle, 
-  Clock, 
+import {
+  Printer,
+  AlertTriangle,
+  CheckCircle,
+  Clock,
   MoreVertical,
   Activity,
   Wifi,
@@ -23,6 +23,7 @@ export default function ModernPrinterCard({ printer }) {
     switch (status) {
       case 'printing': return 'text-green-600 bg-green-100';
       case 'idle': return 'text-blue-900 bg-blue-100';
+      case 'offline': return 'text-gray-600 bg-gray-200';
       case 'error': return 'text-red-600 bg-red-100';
       case 'maintenance': return 'text-orange-600 bg-orange-100';
       default: return 'text-gray-600 bg-gray-100';
@@ -33,6 +34,7 @@ export default function ModernPrinterCard({ printer }) {
     switch (status) {
       case 'printing': return <Activity className="w-4 h-4" />;
       case 'idle': return <Clock className="w-4 h-4" />;
+      case 'offline': return <WifiOff className="w-4 h-4" />;
       case 'error': return <AlertTriangle className="w-4 h-4" />;
       case 'maintenance': return <Settings className="w-4 h-4" />;
       default: return <Printer className="w-4 h-4" />;
@@ -43,6 +45,7 @@ export default function ModernPrinterCard({ printer }) {
     switch (status) {
       case 'printing': return 'En cours';
       case 'idle': return 'Veille';
+      case 'offline': return 'Hors ligne';
       case 'error': return 'Erreur';
       case 'maintenance': return 'Maintenance';
       default: return 'Inconnu';
@@ -72,11 +75,11 @@ export default function ModernPrinterCard({ printer }) {
 
   const formatDate = (dateString) => {
     const date = new Date(dateString);
-    return date.toLocaleString('fr-FR', { 
-      day: '2-digit', 
-      month: '2-digit', 
-      hour: '2-digit', 
-      minute: '2-digit' 
+    return date.toLocaleString('fr-FR', {
+      day: '2-digit',
+      month: '2-digit',
+      hour: '2-digit',
+      minute: '2-digit'
     });
   };
 
@@ -84,7 +87,7 @@ export default function ModernPrinterCard({ printer }) {
     <div className="group relative bg-white rounded-xl shadow-lg hover:shadow-2xl transition-all duration-300 hover:-translate-y-1 overflow-hidden">
       {/* Gradient Border */}
       <div className="absolute inset-0 bg-gradient-to-br from-blue-900 via-blue-800 to-red-600 rounded-xl opacity-0 group-hover:opacity-100 transition-opacity duration-300"></div>
-      
+
       {/* Card Content */}
       <div className="relative bg-white rounded-xl">
         {/* Header */}
@@ -98,7 +101,7 @@ export default function ModernPrinterCard({ printer }) {
                 {printer.model}
               </p>
             </div>
-            
+
             <div className="relative">
               <button
                 onClick={() => setShowMenu(!showMenu)}
@@ -106,7 +109,7 @@ export default function ModernPrinterCard({ printer }) {
               >
                 <MoreVertical className="w-4 h-4" />
               </button>
-              
+
               {/* Dropdown Menu */}
               {showMenu && (
                 <div className="absolute right-0 mt-2 w-48 bg-white rounded-lg shadow-lg border border-gray-200 z-10">
@@ -118,7 +121,7 @@ export default function ModernPrinterCard({ printer }) {
                     <Download className="w-4 h-4 mr-2" />
                     Exporter rapport
                   </button>
-                  <button 
+                  <button
                     onClick={handleRefresh}
                     className="w-full text-left px-4 py-2 text-sm text-gray-700 hover:bg-gray-100 flex items-center"
                   >
@@ -157,79 +160,140 @@ export default function ModernPrinterCard({ printer }) {
             <div className="bg-gray-50 rounded-lg p-3">
               <p className="text-xs text-gray-500 mb-1">N&B</p>
               <p className="text-lg font-semibold text-gray-900">
-                {printer.bwCount?.toLocaleString() || 0}
+                {printer.blackPagesCount?.toLocaleString() || 0}
               </p>
             </div>
             <div className="bg-gray-50 rounded-lg p-3">
               <p className="text-xs text-gray-500 mb-1">Couleur</p>
               <p className="text-lg font-semibold text-gray-900">
-                {printer.colorCount?.toLocaleString() || 0}
+                {printer.colorPagesCount?.toLocaleString() || 0}
               </p>
             </div>
           </div>
 
-          {/* Toner Levels */}
+          {/* Toner Levels - Affichage adaptatif selon le type d'imprimante */}
           <div className="space-y-3">
             <p className="text-sm font-medium text-gray-700">Niveaux de toner</p>
-            
-            {printer.tonerBlack !== undefined && (
-              <div className="space-y-1">
-                <div className="flex justify-between text-xs">
-                  <span className="text-gray-600">Noir</span>
-                  <span className="font-medium text-gray-900">{printer.tonerBlack}%</span>
-                </div>
-                <div className="w-full bg-gray-200 rounded-full h-2">
-                  <div 
-                    className={`h-2 rounded-full transition-all duration-300 ${getTonerColor(printer.tonerBlack)}`}
-                    style={{ width: getTonerWidth(printer.tonerBlack) }}
-                  ></div>
-                </div>
-              </div>
-            )}
 
-            {printer.tonerCyan !== undefined && (
-              <div className="space-y-1">
-                <div className="flex justify-between text-xs">
-                  <span className="text-gray-600">Cyan</span>
-                  <span className="font-medium text-gray-900">{printer.tonerCyan}%</span>
-                </div>
-                <div className="w-full bg-gray-200 rounded-full h-2">
-                  <div 
-                    className="h-2 rounded-full transition-all duration-300 bg-cyan-500"
-                    style={{ width: getTonerWidth(printer.tonerCyan) }}
-                  ></div>
-                </div>
-              </div>
-            )}
+            {/* DUAL_BLACK: Imprimante N&B uniquement avec 2 toners noirs */}
+            {(printer.tonerBlackLeft !== undefined && printer.tonerBlackLeft !== null) || 
+             (printer.tonerBlackRight !== undefined && printer.tonerBlackRight !== null) ? (
+              <>
+                {/* Toner Noir Principal */}
+                {printer.tonerBlack !== undefined && printer.tonerBlack !== null && (
+                  <div className="space-y-1">
+                    <div className="flex justify-between text-xs">
+                      <span className="text-gray-600 font-medium">Noir</span>
+                      <span className="font-medium text-gray-900">{printer.tonerBlack}%</span>
+                    </div>
+                    <div className="w-full bg-gray-200 rounded-full h-2">
+                      <div
+                        className={`h-2 rounded-full transition-all duration-300 ${getTonerColor(printer.tonerBlack)}`}
+                        style={{ width: getTonerWidth(printer.tonerBlack) }}
+                      ></div>
+                    </div>
+                  </div>
+                )}
+                
+                {/* Toner Noir Gauche */}
+                {printer.tonerBlackLeft !== undefined && printer.tonerBlackLeft !== null && (
+                  <div className="space-y-1">
+                    <div className="flex justify-between text-xs">
+                      <span className="text-gray-600">Noir Gauche</span>
+                      <span className="font-medium text-gray-900">{printer.tonerBlackLeft}%</span>
+                    </div>
+                    <div className="w-full bg-gray-200 rounded-full h-2">
+                      <div
+                        className={`h-2 rounded-full transition-all duration-300 ${getTonerColor(printer.tonerBlackLeft)}`}
+                        style={{ width: getTonerWidth(printer.tonerBlackLeft) }}
+                      ></div>
+                    </div>
+                  </div>
+                )}
+                
+                {/* Toner Noir Droite */}
+                {printer.tonerBlackRight !== undefined && printer.tonerBlackRight !== null && (
+                  <div className="space-y-1">
+                    <div className="flex justify-between text-xs">
+                      <span className="text-gray-600">Noir Droite</span>
+                      <span className="font-medium text-gray-900">{printer.tonerBlackRight}%</span>
+                    </div>
+                    <div className="w-full bg-gray-200 rounded-full h-2">
+                      <div
+                        className={`h-2 rounded-full transition-all duration-300 ${getTonerColor(printer.tonerBlackRight)}`}
+                        style={{ width: getTonerWidth(printer.tonerBlackRight) }}
+                      ></div>
+                    </div>
+                  </div>
+                )}
+                {/* Pas de toners couleur pour DUAL_BLACK */}
+              </>
+            ) : (
+              <>
+                {/* COULEUR: Imprimante avec tous les toners */}
+                
+                {/* Toner Noir */}
+                {printer.tonerBlack !== undefined && printer.tonerBlack !== null && (
+                  <div className="space-y-1">
+                    <div className="flex justify-between text-xs">
+                      <span className="text-gray-600 font-medium">Noir</span>
+                      <span className="font-medium text-gray-900">{printer.tonerBlack}%</span>
+                    </div>
+                    <div className="w-full bg-gray-200 rounded-full h-2">
+                      <div
+                        className={`h-2 rounded-full transition-all duration-300 ${getTonerColor(printer.tonerBlack)}`}
+                        style={{ width: getTonerWidth(printer.tonerBlack) }}
+                      ></div>
+                    </div>
+                  </div>
+                )}
 
-            {printer.tonerMagenta !== undefined && (
-              <div className="space-y-1">
-                <div className="flex justify-between text-xs">
-                  <span className="text-gray-600">Magenta</span>
-                  <span className="font-medium text-gray-900">{printer.tonerMagenta}%</span>
-                </div>
-                <div className="w-full bg-gray-200 rounded-full h-2">
-                  <div 
-                    className="h-2 rounded-full transition-all duration-300 bg-magenta-500"
-                    style={{ width: getTonerWidth(printer.tonerMagenta) }}
-                  ></div>
-                </div>
-              </div>
-            )}
+                {/* Toners Couleur - affichés même si 0% */}
+                {printer.tonerCyan !== undefined && printer.tonerCyan !== null && (
+                  <div className="space-y-1">
+                    <div className="flex justify-between text-xs">
+                      <span className="text-gray-600">Cyan</span>
+                      <span className="font-medium text-gray-900">{printer.tonerCyan}%</span>
+                    </div>
+                    <div className="w-full bg-gray-200 rounded-full h-2">
+                      <div
+                        className="h-2 rounded-full transition-all duration-300 bg-cyan-500"
+                        style={{ width: getTonerWidth(printer.tonerCyan) }}
+                      ></div>
+                    </div>
+                  </div>
+                )}
 
-            {printer.tonerYellow !== undefined && (
-              <div className="space-y-1">
-                <div className="flex justify-between text-xs">
-                  <span className="text-gray-600">Jaune</span>
-                  <span className="font-medium text-gray-900">{printer.tonerYellow}%</span>
-                </div>
-                <div className="w-full bg-gray-200 rounded-full h-2">
-                  <div 
-                    className="h-2 rounded-full transition-all duration-300 bg-yellow-500"
-                    style={{ width: getTonerWidth(printer.tonerYellow) }}
-                  ></div>
-                </div>
-              </div>
+                {printer.tonerMagenta !== undefined && printer.tonerMagenta !== null && (
+                  <div className="space-y-1">
+                    <div className="flex justify-between text-xs">
+                      <span className="text-gray-600">Magenta</span>
+                      <span className="font-medium text-gray-900">{printer.tonerMagenta}%</span>
+                    </div>
+                    <div className="w-full bg-gray-200 rounded-full h-2">
+                      <div
+                        className="h-2 rounded-full transition-all duration-300 bg-pink-500"
+                        style={{ width: getTonerWidth(printer.tonerMagenta) }}
+                      ></div>
+                    </div>
+                  </div>
+                )}
+
+                {printer.tonerYellow !== undefined && printer.tonerYellow !== null && (
+                  <div className="space-y-1">
+                    <div className="flex justify-between text-xs">
+                      <span className="text-gray-600">Jaune</span>
+                      <span className="font-medium text-gray-900">{printer.tonerYellow}%</span>
+                    </div>
+                    <div className="w-full bg-gray-200 rounded-full h-2">
+                      <div
+                        className="h-2 rounded-full transition-all duration-300 bg-yellow-500"
+                        style={{ width: getTonerWidth(printer.tonerYellow) }}
+                      ></div>
+                    </div>
+                  </div>
+                )}
+              </>
             )}
           </div>
 

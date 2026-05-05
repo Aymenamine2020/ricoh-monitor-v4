@@ -69,6 +69,7 @@ public class CollectService {
                 printer.setMacAddress(getStr(data, "macAddress"));
                 printer.setName(getStr(data, "name"));
                 printer.setModel(getStr(data, "model"));
+                printer.setSerialNumber(getStr(data, "serialNumber"));
                 printer.setStatus(getStr(data, "status", "unknown"));
                 printer.setUpdatedAt(LocalDateTime.now());
 

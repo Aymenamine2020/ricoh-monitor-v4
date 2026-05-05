@@ -109,24 +109,24 @@ export default function PrinterList() {
                       <div className="text-xs text-slate-500 font-mono">{printer.macAddress || 'N/A'}</div>
                     </td>
                     <td className="px-6 py-4 whitespace-nowrap">
-                      <AlertBadge status={printer.status} tonerLevel={printer.tonerBlack} />
+                      <AlertBadge status={printer.status} tonerLevel={printer.lastTonerBlack ?? printer.tonerBlack ?? 0} />
                     </td>
                     <td className="px-6 py-4 whitespace-nowrap">
-                      <div className="text-sm text-slate-900 font-medium">{(printer.bwCount + (printer.colorCount || 0)).toLocaleString()} total</div>
+                      <div className="text-sm text-slate-900 font-medium">{((printer.lastBwCount ?? printer.blackPagesCount ?? printer.bwCount ?? 0) + (printer.lastColorCount ?? printer.colorPagesCount ?? printer.colorCount ?? 0)).toLocaleString()} total</div>
                       <div className="text-xs text-slate-500">
-                        {printer.colorCount > 0 ? `${printer.bwCount} NB / ${printer.colorCount} Coul.` : `${printer.bwCount} N&B`}
+                        {(printer.lastColorCount ?? printer.colorPagesCount ?? printer.colorCount ?? 0) > 0 ? `${printer.lastBwCount ?? printer.blackPagesCount ?? printer.bwCount ?? 0} NB / ${printer.lastColorCount ?? printer.colorPagesCount ?? printer.colorCount ?? 0} Coul.` : `${printer.lastBwCount ?? printer.blackPagesCount ?? printer.bwCount ?? 0} N&B`}
                       </div>
                     </td>
                     <td className="px-6 py-4 whitespace-nowrap">
                       <div className="flex items-center w-full max-w-xs">
-                        <Droplet className={`h-4 w-4 mr-2 ${(printer.tonerBlack !== undefined && printer.tonerBlack < 20) ? 'text-rose-500' : 'text-slate-800'}`} />
+                        <Droplet className={`h-4 w-4 mr-2 ${((printer.lastTonerBlack ?? printer.tonerBlack) !== undefined && (printer.lastTonerBlack ?? printer.tonerBlack) < 20) ? 'text-rose-500' : 'text-slate-800'}`} />
                         <div className="w-24 bg-slate-200 rounded-full h-1.5 mr-2">
                           <div 
-                            className={`h-1.5 rounded-full ${(printer.tonerBlack !== undefined && printer.tonerBlack < 20) ? 'bg-rose-500' : 'bg-slate-800'}`}
-                            style={{ width: `${printer.tonerBlack !== undefined ? printer.tonerBlack : 80}%` }}
+                            className={`h-1.5 rounded-full ${((printer.lastTonerBlack ?? printer.tonerBlack) !== undefined && (printer.lastTonerBlack ?? printer.tonerBlack) < 20) ? 'bg-rose-500' : 'bg-slate-800'}`}
+                            style={{ width: `${printer.lastTonerBlack ?? printer.tonerBlack ?? 0}%` }}
                           ></div>
                         </div>
-                        <span className="text-xs text-slate-600 font-medium">{printer.tonerBlack !== undefined ? printer.tonerBlack : 80}%</span>
+                        <span className="text-xs text-slate-600 font-medium">{printer.lastTonerBlack ?? printer.tonerBlack ?? 0}%</span>
                       </div>
                     </td>
                     <td className="px-6 py-4 whitespace-nowrap text-right text-sm font-medium">

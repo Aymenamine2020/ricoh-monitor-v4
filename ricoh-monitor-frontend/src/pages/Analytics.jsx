@@ -15,7 +15,7 @@ import {
   Zap,
   Target
 } from 'lucide-react';
-// import api from '../api/axiosConfig.js';
+import { apiAuth } from '../api/axiosConfig.js';
 import toast from 'react-hot-toast';
 
 export default function Analytics() {
@@ -23,31 +23,33 @@ export default function Analytics() {
   const [selectedMetric, setSelectedMetric] = useState('volumes');
   const [loading, setLoading] = useState(false);
   const [analyticsData, setAnalyticsData] = useState({
-    totalPrints: 45678,
-    printGrowth: 12.5,
-    tonerConsumption: 89,
-    costPerMonth: 2450,
-    topPrinters: [
-      { name: 'Compta', prints: 1234, percentage: 25 },
-      { name: 'Direction', prints: 987, percentage: 20 },
-      { name: 'Commercial', prints: 876, percentage: 18 },
-      { name: 'RH', prints: 654, percentage: 13 },
-      { name: 'Atelier', prints: 543, percentage: 11 }
-    ],
-    monthlyTrend: [
-      { month: 'Jan', prints: 3200, cost: 180 },
-      { month: 'Fév', prints: 3800, cost: 210 },
-      { month: 'Mar', prints: 4100, cost: 230 },
-      { month: 'Avr', prints: 3900, cost: 220 }
-    ]
+    totalPrints: 0,
+    printGrowth: 0,
+    tonerConsumption: 0,
+    costPerMonth: 0,
+    topPrinters: [],
+    monthlyTrend: []
   });
 
-  const handleRefresh = async () => {
-    setLoading(true);
-    setTimeout(() => {
+  const fetchAnalytics = async () => {
+    try {
+      setLoading(true);
+      const response = await apiAuth.get('/analytics');
+      setAnalyticsData(response.data);
+    } catch (error) {
+      console.error('Error fetching analytics data:', error);
+      toast.error('Erreur lors du chargement des données analytiques');
+    } finally {
       setLoading(false);
-      toast.success('Données analytiques actualisées');
-    }, 1500);
+    }
+  };
+
+  useEffect(() => {
+    fetchAnalytics();
+  }, [selectedPeriod]); // Re-fetch when period changes (can be handled backend side)
+  const handleRefresh = () => {
+    fetchAnalytics();
+    toast.success('Données analytiques actualisées');
   };
 
   const metrics = [

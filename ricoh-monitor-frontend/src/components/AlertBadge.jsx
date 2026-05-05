@@ -43,6 +43,14 @@ export default function AlertBadge({ status, tonerLevel }) {
       textCol: 'text-blue-700',
       border: 'border-blue-200',
     };
+  } else if (statusLower.includes('offline') || statusLower.includes('hors ligne')) {
+    config = {
+      icon: AlertTriangle,
+      text: 'Hors ligne',
+      bg: 'bg-gray-100',
+      textCol: 'text-gray-600',
+      border: 'border-gray-300',
+    };
   }
 
   const Icon = config.icon;

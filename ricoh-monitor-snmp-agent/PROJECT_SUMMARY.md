@@ -345,5 +345,3 @@ powershell
 Invoke-RestMethod -Uri "http://localhost:8082/api/printers/{ID}" -Method DELETE
 
 
-
-Ra9b ghda hadxi 

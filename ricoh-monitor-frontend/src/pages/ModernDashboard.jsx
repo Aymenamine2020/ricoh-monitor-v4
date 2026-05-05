@@ -15,6 +15,7 @@ import {
 } from 'lucide-react';
 import ModernPrinterCard from '../components/ModernPrinterCard';
 import ModernFilterBar from '../components/ModernFilterBar';
+import api from '../api/axiosConfig';
 import toast from 'react-hot-toast';
 
 export default function ModernDashboard() {
@@ -28,80 +29,46 @@ export default function ModernDashboard() {
     site: 'all'
   });
 
-  // Mock data - remplacer avec appel API réel
+  // Chargement des données depuis l'API
   useEffect(() => {
-    const mockPrinters = [
-      {
-        id: 1,
-        name: 'Ricoh MP 5055',
-        model: 'Ricoh MP 5055',
-        ipAddress: '192.168.1.100',
-        status: 'printing',
-        bwCount: 15420,
-        colorCount: 8950,
-        tonerBlack: 75,
-        tonerCyan: 60,
-        tonerMagenta: 45,
-        tonerYellow: 30,
-        site: 'Siège',
-        lastUpdate: new Date().toISOString(),
-        uptime: 99.2
-      },
-      {
-        id: 2,
-        name: 'Ricoh IM C6000',
-        model: 'Ricoh IM C6000',
-        ipAddress: '192.168.1.101',
-        status: 'idle',
-        bwCount: 8750,
-        colorCount: 12300,
-        tonerBlack: 85,
-        tonerCyan: 70,
-        tonerMagenta: 65,
-        tonerYellow: 80,
-        site: 'Annexe',
-        lastUpdate: new Date().toISOString(),
-        uptime: 98.7
-      },
-      {
-        id: 3,
-        name: 'Ricoh SP 4520',
-        model: 'Ricoh SP 4520',
-        ipAddress: '192.168.1.102',
-        status: 'error',
-        bwCount: 5230,
-        colorCount: 2100,
-        tonerBlack: 25,
-        tonerCyan: 40,
-        tonerMagenta: 35,
-        tonerYellow: 20,
-        site: 'Production',
-        lastUpdate: new Date().toISOString(),
-        uptime: 95.3
-      },
-      {
-        id: 4,
-        name: 'Ricoh MP 4055',
-        model: 'Ricoh MP 4055',
-        ipAddress: '192.168.1.103',
-        status: 'maintenance',
-        bwCount: 12100,
-        colorCount: 6700,
-        tonerBlack: 55,
-        tonerCyan: 50,
-        tonerMagenta: 45,
-        tonerYellow: 40,
-        site: 'Commercial',
-        lastUpdate: new Date().toISOString(),
-        uptime: 97.8
-      }
-    ];
-
-    setTimeout(() => {
-      setPrinters(mockPrinters);
-      setLoading(false);
-    }, 1000);
+    fetchPrinters();
   }, []);
+
+  const fetchPrinters = async () => {
+    try {
+      setLoading(true);
+      const response = await api.get('/printers');
+      // Transformer les données de l'API pour correspondre au format attendu
+      const formattedPrinters = response.data.map(printer => ({
+        id: printer.id,
+        name: printer.name,
+        model: printer.model,
+        ipAddress: printer.ipAddress,
+        status: printer.status || 'unknown',
+        bwCount: printer.blackPagesCount || printer.bwCount || 0,
+        colorCount: printer.colorPagesCount || printer.colorCount || 0,
+        tonerBlack: printer.tonerBlack || printer.tonerBlackLeft || 0,
+        tonerCyan: printer.tonerCyan || 0,
+        tonerMagenta: printer.tonerMagenta || 0,
+        tonerYellow: printer.tonerYellow || 0,
+        tonerBlackLeft: printer.tonerBlackLeft,
+        tonerBlackRight: printer.tonerBlackRight,
+        site: printer.site || 'Non défini',
+        location: printer.location,
+        lastUpdate: printer.lastSeen || printer.updatedAt,
+        uptime: 99.0,
+        serialNumber: printer.serialNumber,
+        macAddress: printer.macAddress
+      }));
+      setPrinters(formattedPrinters);
+      setLoading(false);
+    } catch (error) {
+      console.error('Erreur lors du chargement des imprimantes:', error);
+      toast.error('Erreur lors du chargement des données');
+      setPrinters([]);
+      setLoading(false);
+    }
+  };
 
   const filteredPrinters = printers.filter(printer => {
     const matchesSearch = !filters.search || 
@@ -120,18 +87,16 @@ export default function ModernDashboard() {
   });
 
   const totalPrinters = printers.length;
-  const availablePrinters = printers.filter(p => p.status === 'idle' || p.status === 'printing').length;
-  const alertPrinters = printers.filter(p => p.status === 'error' || p.status === 'maintenance').length;
-  const totalPages = printers.reduce((sum, p) => sum + (p.bwCount + p.colorCount), 0);
-  const availabilityRate = totalPrinters > 0 ? (availablePrinters / totalPrinters * 100).toFixed(1) : 0;
-
-  const handleRefresh = () => {
-    setLoading(true);
+  const availablePrinters = printers.filter(p => p.status !== 'error').length;
+  const alertPrinters = printers.filter(p => (p.tonerBlack || 100) < 20 || (p.tonerCyan || 100) < 20 || (p.tonerMagenta || 100) < 20 || (p.tonerYellow || 100) < 20).length;
+  const availabilityRate = totalPrinters > 0 ? Math.round((availablePrinters / totalPrinters) * 100) : 0;
+  const totalPages = printers.reduce((sum, p) => sum + (p.bwCount || 0) + (p.colorCount || 0), 0);
+  
+  
+  const handleRefresh = async () => {
     toast.loading('Actualisation des données...');
-    setTimeout(() => {
-      setLoading(false);
-      toast.success('Données actualisées avec succès');
-    }, 1500);
+    await fetchPrinters();
+    toast.success('Données actualisées avec succès');
   };
 
   return (
@@ -242,7 +207,8 @@ export default function ModernDashboard() {
             {selectedPeriod}
           </div>
         </div>
-      </div>
+
+              </div>
 
       {/* Charts Section */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">

@@ -89,7 +89,7 @@ powershell -ExecutionPolicy Bypass -File run-agent.ps1
 
 ### **🖨️ Création d'une imprimante**
 ```powershell
-Invoke-RestMethod -Uri "http://localhost:8082/api/printers" `
+Invoke-RestMethod -Uri "http://localhost:8084/api/printers" `
   -Method POST `
   -Headers @{"Content-Type" = "application/json"} `
   -Body '{"name":"Ricoh Printer","ipAddress":"10.0.11.10","location":"Office"}'
@@ -97,23 +97,23 @@ Invoke-RestMethod -Uri "http://localhost:8082/api/printers" `
 
 ### **📊 Collecte des données SNMP**
 ```powershell
-Invoke-RestMethod -Uri "http://localhost:8082/api/printers/1/collect" -Method POST
+Invoke-RestMethod -Uri "http://localhost:8084/api/printers/1/collect" -Method POST
 ```
 
 ### **👁️ Visualisation des données collectées**
 ```powershell
-Invoke-RestMethod -Uri "http://localhost:8082/api/printers/1" -Method GET
+Invoke-RestMethod -Uri "http://localhost:8084/api/printers/1" -Method GET
 ```
 
 ### **🩺 Diagnostic SNMP détaillé**
 ```powershell
-$result = Invoke-RestMethod -Uri "http://localhost:8082/api/printers/1/diagnose" -Method POST
+$result = Invoke-RestMethod -Uri "http://localhost:8084/api/printers/1/diagnose" -Method POST
 $result.jsonSnmpTests  # Pour voir les données brutes
 ```
 
 ### **💾 Health check**
 ```powershell
-Invoke-RestMethod -Uri "http://localhost:8082/api/printers/health" -Method GET
+Invoke-RestMethod -Uri "http://localhost:8084/api/printers/health" -Method GET
 ```
 
 ---
@@ -205,7 +205,7 @@ ricoh-monitor-snmp-agent/
 
 ### **🚀 Prochaines étapes :**
 1. **Intégration** avec l'application Ricoh Monitor existante
-2. **Migration H2 → MySQL** pour la production
+2. **Garder la BD H2 → et Ajouter La BD MySQL** pour la production
 3. **Automatisation** de la collecte périodique
 4. **Interface frontend** pour visualiser les données
 
@@ -220,3 +220,56 @@ ricoh-monitor-snmp-agent/
 ---
 
 *Document généré le 29 avril 2026 - Projet Ricoh SNMP Agent v1.0.0*
+
+
+### ce que j'obtiens comme résultat final en utilisant une base de donnée H2 :
+   ### lorsque je tape les commandes : 
+  ```powershell
+$result = Invoke-RestMethod -Uri "http://localhost:8082/api/printers/1/diagnose" -Method POST
+$result.jsonSnmpTests  # Pour voir les données brutes
+```
+
+{"tonerDataSize":17,
+"getPrinterInfo":"SUCCESS",
+"printerInfo":{"status":"unknown",
+"name":"Pro 8410S",
+"serialNumber":"A1R4C830009",
+"model":"Pro 8410S"},
+"tonerData":{"1_3_6_1_2_1_43_11_1_1_8_1_4":"noSuchInstance",
+"tonerBlackRightMax":100,
+"printerType":"DUAL_BLACK",
+"blackPages":202117,
+"1_3_6_1_2_1_43_11_1_1_6_1_1":"Cartouche d'impression (Gauche)",
+"tonerBlackLevel":50
+,"tonerBlackLeft":50
+,"1_3_6_1_2_1_43_10_2_1_4_1_2":"noSuchInstance",
+"1_3_6_1_2_1_43_11_1_1_6_1_4":"noSuchInstance",
+"1_3_6_1_2_1_43_11_1_1_6_1_3":"54:6f:6e:65:72:20:75:73:61:67:e9",
+"1_3_6_1_2_1_43_11_1_1_6_1_2":"Cartouche d'impression (Droite)",
+"tonerBlackMax":100,
+"wasteTonerMax":100,
+"tonerBlackRight":100,
+"tonerBlack":50,
+"wasteTonerLevel":100,
+"1_3_6_1_2_1_43_11_1_1_9_1_4":"noSuchInstance"},
+"getFullPrinterData":"SUCCESS",
+"getTonerData":"SUCCESS",
+"stackTrace":"java.lang.NullPointerException",
+"tonerDetails":{"1_3_6_1_2_1_43_11_1_1_8_1_4":"noSuchInstance",
+"tonerBlackRightMax":"100",
+"printerType":"DUAL_BLACK",
+"blackPages":"202117",
+"1_3_6_1_2_1_43_11_1_1_6_1_1":"Cartouche d'impression (Gauche)",
+"tonerBlackLevel":"50",
+"tonerBlackLeft":"50",
+"1_3_6_1_2_1_43_10_2_1_4_1_2":"noSuchInstance",
+"1_3_6_1_2_1_43_11_1_1_6_1_4":"noSuchInstance",
+"1_3_6_1_2_1_43_11_1_1_6_1_3":"54:6f:6e:65:72:20:75:73:61:67:e9",
+"1_3_6_1_2_1_43_11_1_1_6_1_2":"Cartouche d'impression (Droite)",
+"tonerBlackMax":"100",
+"wasteTonerMax":"100",
+"tonerBlackRight":"100",
+"tonerBlack":"50",
+"wasteTonerLevel":"100",
+"1_3_6_1_2_1_43_11_1_1_9_1_4":"noSuchInstance"},
+"error":null}

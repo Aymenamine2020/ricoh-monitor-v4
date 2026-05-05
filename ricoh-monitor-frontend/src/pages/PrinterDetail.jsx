@@ -42,7 +42,7 @@ export default function PrinterDetail() {
         <div>
           <h1 className="text-2xl font-bold text-slate-900 flex items-center gap-3">
             {printer.model || printer.name}
-            <AlertBadge status={printer.status} tonerLevel={printer.tonerBlack} />
+            <AlertBadge status={printer.status} tonerLevel={printer.lastTonerBlack} />
           </h1>
           <p className="text-slate-500 mt-1 flex items-center gap-2 text-sm">
             <Network className="w-4 h-4" /> {printer.ipAddress}
@@ -63,6 +63,10 @@ export default function PrinterDetail() {
               <div className="flex justify-between py-2 border-b border-slate-100">
                 <span className="text-slate-500 text-sm">Modèle</span>
                 <span className="font-medium text-slate-900 text-sm">{printer.model}</span>
+              </div>
+              <div className="flex justify-between py-2 border-b border-slate-100">
+                <span className="text-slate-500 text-sm">N° de Série</span>
+                <span className="font-medium text-slate-900 text-sm">{printer.serialNumber || 'N/A'}</span>
               </div>
               <div className="flex justify-between py-2 border-b border-slate-100">
                 <span className="text-slate-500 text-sm">Adresse IP</span>
@@ -95,62 +99,67 @@ export default function PrinterDetail() {
                   <span className="flex items-center text-slate-700">
                     <div className="w-3 h-3 rounded-full bg-slate-800 mr-2"></div> Noir
                   </span>
-                  <span className={(printer.tonerBlack || 100) < 20 ? 'text-rose-600' : 'text-slate-600'}>
-                    {printer.tonerBlack || 100}%
+                  <span className={(printer.lastTonerBlack || 100) < 20 ? 'text-rose-600' : 'text-slate-600'}>
+                    {printer.lastTonerBlack || 100}%
                   </span>
                 </div>
                 <div className="w-full bg-slate-100 rounded-full h-2.5">
-                  <div className={`h-2.5 rounded-full ${(printer.tonerBlack || 100) < 20 ? 'bg-rose-500' : 'bg-slate-800'}`} style={{ width: `${printer.tonerBlack || 100}%` }}></div>
+                  <div className={`h-2.5 rounded-full ${(printer.lastTonerBlack || 100) < 20 ? 'bg-rose-500' : 'bg-slate-800'}`} style={{ width: `${printer.lastTonerBlack || 100}%` }}></div>
                 </div>
               </div>
 
               {/* Cyan */}
-              {(printer.tonerCyan !== undefined || (printer.colorCount || 0) > 0) && (
+              {(printer.lastTonerCyan !== undefined || (printer.lastColorCount || 0) > 0) && (
                 <div>
                   <div className="flex justify-between text-sm font-medium mb-1.5">
                     <span className="flex items-center text-slate-700">
                       <div className="w-3 h-3 rounded-full bg-cyan-500 mr-2"></div> Cyan
                     </span>
-                    <span className={(printer.tonerCyan || 100) < 20 ? 'text-rose-600' : 'text-slate-600'}>
-                      {printer.tonerCyan || 100}%
+                    <span className={(printer.lastTonerCyan || 100) < 20 ? 'text-rose-600' : 'text-slate-600'}>
+                      {printer.lastTonerCyan || 100}%
                     </span>
                   </div>
                   <div className="w-full bg-slate-100 rounded-full h-2.5">
-                    <div className={`h-2.5 rounded-full ${(printer.tonerCyan || 100) < 20 ? 'bg-rose-500' : 'bg-cyan-500'}`} style={{ width: `${printer.tonerCyan || 100}%` }}></div>
+                    <div className={`h-2.5 rounded-full ${(printer.lastTonerCyan || 100) < 20 ? 'bg-rose-500' : 'bg-cyan-500'}`} style={{ width: `${printer.lastTonerCyan || 100}%` }}></div>
                   </div>
                 </div>
               )}
 
               {/* Magenta */}
-              {(printer.tonerMagenta !== undefined || (printer.colorCount || 0) > 0) && (
-                <div>
-                  <div className="flex justify-between text-sm font-medium mb-1.5">
-                    <span className="flex items-center text-slate-700">
-                      <div className="w-3 h-3 rounded-full bg-fuchsia-500 mr-2"></div> Magenta
-                    </span>
-                    <span className={(printer.tonerMagenta || 100) < 20 ? 'text-rose-600' : 'text-slate-600'}>
-                      {printer.tonerMagenta || 100}%
-                    </span>
-                  </div>
-                  <div className="w-full bg-slate-100 rounded-full h-2.5">
-                    <div className={`h-2.5 rounded-full ${(printer.tonerMagenta || 100) < 20 ? 'bg-rose-500' : 'bg-fuchsia-500'}`} style={{ width: `${printer.tonerMagenta || 100}%` }}></div>
-                  </div>
+              <div>
+                <div className="flex justify-between text-sm font-medium mb-1.5">
+                  <span className="flex items-center text-slate-700">
+                    <div className="w-3 h-3 rounded-full bg-red-500 mr-2"></div> Magenta
+                  </span>
+                  <span className={(printer.lastTonerMagenta || 100) < 20 ? 'text-red-600' : 'text-slate-600'}>
+                    {printer.lastTonerMagenta || 100}%
+                  </span>
                 </div>
-              )}
+                <div className="w-full bg-slate-100 rounded-full h-4">
+                  <div 
+                    style={{ 
+                      backgroundColor: '#ef4444',
+                      height: '16px',
+                      borderRadius: '9999px',
+                      width: `${printer.lastTonerMagenta || 100}%`
+                    }}
+                  ></div>
+                </div>
+              </div>
 
               {/* Yellow */}
-              {(printer.tonerYellow !== undefined || (printer.colorCount || 0) > 0) && (
+              {(printer.lastTonerYellow !== undefined || (printer.lastColorCount || 0) > 0) && (
                 <div>
                   <div className="flex justify-between text-sm font-medium mb-1.5">
                     <span className="flex items-center text-slate-700">
                       <div className="w-3 h-3 rounded-full bg-yellow-400 mr-2"></div> Jaune
                     </span>
-                    <span className={(printer.tonerYellow || 100) < 20 ? 'text-rose-600' : 'text-slate-600'}>
-                      {printer.tonerYellow || 100}%
+                    <span className={(printer.lastTonerYellow || 100) < 20 ? 'text-rose-600' : 'text-slate-600'}>
+                      {printer.lastTonerYellow || 100}%
                     </span>
                   </div>
                   <div className="w-full bg-slate-100 rounded-full h-2.5">
-                    <div className={`h-2.5 rounded-full ${(printer.tonerYellow || 100) < 20 ? 'bg-rose-500' : 'bg-yellow-400'}`} style={{ width: `${printer.tonerYellow || 100}%` }}></div>
+                    <div className={`h-2.5 rounded-full ${(printer.lastTonerYellow || 100) < 20 ? 'bg-rose-500' : 'bg-yellow-400'}`} style={{ width: `${printer.lastTonerYellow || 100}%` }}></div>
                   </div>
                 </div>
               )}
@@ -167,7 +176,7 @@ export default function PrinterDetail() {
                 <FileText className="w-4 h-4 mr-2" /> Total Pages
               </div>
               <div className="text-3xl font-bold text-slate-900">
-                {((printer.bwCount || 0) + (printer.colorCount || 0)).toLocaleString()}
+                {((printer.lastBwCount || 0) + (printer.lastColorCount || 0)).toLocaleString()}
               </div>
             </div>
             
@@ -176,7 +185,7 @@ export default function PrinterDetail() {
                 <FileText className="w-4 h-4 mr-2 text-slate-800" /> Pages N&B
               </div>
               <div className="text-3xl font-bold text-slate-900">
-                {(printer.bwCount || 0).toLocaleString()}
+                {(printer.lastBwCount || 0).toLocaleString()}
               </div>
             </div>
 
@@ -185,7 +194,7 @@ export default function PrinterDetail() {
                 <FileText className="w-4 h-4 mr-2 text-blue-500" /> Pages Couleur
               </div>
               <div className="text-3xl font-bold text-slate-900">
-                {(printer.colorCount || 0).toLocaleString()}
+                {(printer.lastColorCount || 0).toLocaleString()}
               </div>
             </div>
           </div>

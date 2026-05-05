@@ -34,8 +34,12 @@ export default function Dashboard() {
   // Stats calculation
   const totalPrinters = printers.length;
   const errorPrinters = printers.filter(p => p.status === 'error').length;
-  const tonerAlerts = printers.filter(p => (p.tonerBlack !== undefined && p.tonerBlack < 20) || (p.tonerCyan !== undefined && p.tonerCyan < 20)).length;
-  const totalPages = printers.reduce((acc, p) => acc + (p.bwCount || 0) + (p.colorCount || 0), 0);
+  const tonerAlerts = printers.filter(p => {
+    const black = p.lastTonerBlack ?? p.tonerBlack;
+    const cyan = p.lastTonerCyan ?? p.tonerCyan;
+    return (black !== undefined && black < 20) || (cyan !== undefined && cyan < 20);
+  }).length;
+  const totalPages = printers.reduce((acc, p) => acc + (p.lastBwCount ?? p.blackPagesCount ?? p.bwCount ?? 0) + (p.lastColorCount ?? p.colorPagesCount ?? p.colorCount ?? 0), 0);
 
   // Filtering
   const filteredPrinters = printers.filter(p => {
@@ -45,9 +49,11 @@ export default function Dashboard() {
     
     const matchesStatus = filters.status === 'all' || p.status === filters.status;
     
+    const black = p.lastTonerBlack ?? p.tonerBlack;
+    const cyan = p.lastTonerCyan ?? p.tonerCyan;
     const matchesToner = !filters.tonerLow || 
-                         (p.tonerBlack !== undefined && p.tonerBlack < 20) || 
-                         (p.tonerCyan !== undefined && p.tonerCyan < 20);
+                         (black !== undefined && black < 20) || 
+                         (cyan !== undefined && cyan < 20);
 
     return matchesSearch && matchesStatus && matchesToner;
   });

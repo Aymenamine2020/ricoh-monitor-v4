@@ -57,7 +57,7 @@ public interface PrinterRepository extends JpaRepository<Printer, Long> {
     /**
      * Trouver les imprimantes avec faible niveau de toner
      */
-    @Query("SELECT DISTINCT p FROM Printer p JOIN p.tonerData t WHERE " +
+    @Query("SELECT DISTINCT p FROM Printer p JOIN p.tonerDataList t WHERE " +
            "(t.tonerBlack < 20 OR t.tonerCyan < 20 OR t.tonerMagenta < 20 OR t.tonerYellow < 20)")
     List<Printer> findPrintersWithLowToner();
 

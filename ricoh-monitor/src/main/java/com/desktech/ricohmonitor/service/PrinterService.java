@@ -81,6 +81,7 @@ public class PrinterService {
         map.put("macAddress", printer.getMacAddress());
         map.put("name",       printer.getName());
         map.put("model",      printer.getModel());
+        map.put("serialNumber", printer.getSerialNumber());
         map.put("status",     printer.getStatus());
         map.put("siteName",   printer.getSite() != null ? printer.getSite().getName() : null);
         map.put("updatedAt",  printer.getUpdatedAt());

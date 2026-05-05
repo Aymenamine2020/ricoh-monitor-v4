@@ -8,6 +8,7 @@ import org.hibernate.annotations.CreationTimestamp;
 import org.hibernate.annotations.UpdateTimestamp;
 
 import java.time.LocalDateTime;
+import java.util.List;
 
 /**
  * Entité représentant une imprimante Ricoh
@@ -32,11 +33,14 @@ public class Printer {
     @Column(name = "model")
     private String model;
 
+    @Column(name = "mac_address")
+    private String macAddress;
+
+    @Column(name = "status")
+    private String status; // "idle", "printing", "error"
+
     @Column(name = "serial_number")
     private String serialNumber;
-
-    @Column(name = "status", nullable = false)
-    private String status; // "online", "offline", "error", "printing"
 
     @Column(name = "location")
     private String location;
@@ -47,7 +51,10 @@ public class Printer {
     @Column(name = "last_seen")
     private LocalDateTime lastSeen;
 
-    @Column(name = "is_active", nullable = false)
+    @Column(name = "site_id")
+    private Long siteId;
+
+    @Column(name = "is_active")
     private Boolean isActive = true;
 
     @CreationTimestamp
@@ -58,6 +65,14 @@ public class Printer {
     @Column(name = "updated_at", nullable = false)
     private LocalDateTime updatedAt;
 
-    @OneToOne(mappedBy = "printer", cascade = CascadeType.ALL, fetch = FetchType.LAZY)
-    private TonerData tonerData;
+    @OneToMany(mappedBy = "printer", cascade = CascadeType.ALL, fetch = FetchType.LAZY)
+    private List<TonerData> tonerDataList;
+
+    public TonerData getTonerData() {
+        if (tonerDataList != null && !tonerDataList.isEmpty()) {
+            // Pour l'instant, on retourne la dernière entrée ajoutée ou la première
+            return tonerDataList.get(0);
+        }
+        return null;
+    }
 }

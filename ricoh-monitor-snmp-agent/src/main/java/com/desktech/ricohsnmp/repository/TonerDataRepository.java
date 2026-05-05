@@ -52,12 +52,12 @@ public interface TonerDataRepository extends JpaRepository<TonerData, Long> {
     /**
      * Trouver les données mises à jour depuis une certaine date
      */
-    @Query("SELECT t FROM TonerData t WHERE t.updatedAt > :date")
+    @Query("SELECT t FROM TonerData t WHERE t.collectedAt > :date")
     List<TonerData> findDataUpdatedSince(@Param("date") LocalDateTime date);
 
     /**
      * Supprimer les anciennes données de toner (nettoyage)
      */
-    @Query("DELETE FROM TonerData t WHERE t.updatedAt < :date")
+    @Query("DELETE FROM TonerData t WHERE t.collectedAt < :date")
     void deleteOldData(@Param("date") LocalDateTime date);
 }

@@ -1,5 +1,5 @@
 server:
-  port: 8082
+  port: 8084
   servlet:
     context-path: /api
 
@@ -7,6 +7,12 @@ spring:
   application:
     name: ricoh-monitor-snmp-agent
   
+---
+# Profile de développement (H2)
+spring:
+  config:
+    activate:
+      on-profile: dev
   datasource:
     url: jdbc:h2:mem:ricohsnmp
     driver-class-name: org.h2.Driver
@@ -25,6 +31,27 @@ spring:
     properties:
       hibernate:
         format_sql: true
+
+---
+# Profile de production (MySQL)
+spring:
+  config:
+    activate:
+      on-profile: prod
+  datasource:
+    url: jdbc:mysql://localhost:3306/ricoh_monitor?createDatabaseIfNotExist=true&useSSL=false&serverTimezone=UTC&allowPublicKeyRetrieval=true
+    driver-class-name: com.mysql.cj.jdbc.Driver
+    username: root
+    password: 
+  
+  jpa:
+    hibernate:
+      ddl-auto: update  # Crée les tables si elles n'existent pas
+    show-sql: true
+    properties:
+      hibernate:
+        format_sql: true
+        dialect: org.hibernate.dialect.MySQL8Dialect
 
 # SNMP Configuration
 snmp:

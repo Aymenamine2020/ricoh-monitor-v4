@@ -59,9 +59,9 @@ try {
 
 Write-Host ""
 Write-Host "Starting SNMP Agent..." -ForegroundColor Yellow
-Write-Host "Port: 8082" -ForegroundColor Cyan
-Write-Host "API: http://localhost:8082/api" -ForegroundColor Cyan
-Write-Host "H2 Console: http://localhost:8082/api/h2-console" -ForegroundColor Cyan
+Write-Host "Port: 8084" -ForegroundColor Cyan
+Write-Host "API: http://localhost:8084/api" -ForegroundColor Cyan
+Write-Host "H2 Console: http://localhost:8084/api/h2-console" -ForegroundColor Cyan
 Write-Host ""
 Write-Host "Press Ctrl+C to stop the agent" -ForegroundColor White
 Write-Host ""
@@ -69,9 +69,22 @@ Write-Host ""
 # Check if JAR exists
 $JarPath = "target\ricoh-monitor-snmp-agent-1.0.0.jar"
 if (Test-Path $JarPath) {
-    Write-Host "Starting application..." -ForegroundColor Green
+    Write-Host "Choisissez le mode de base de données :" -ForegroundColor Cyan
+    Write-Host "1. H2 (Base en mémoire, pour développement/test)" -ForegroundColor White
+    Write-Host "2. MySQL (Base persistante, pour production)" -ForegroundColor White
+    
+    $choix = Read-Host "Entrez 1 ou 2 (Défaut: 2)"
+    
+    $Profile = "prod"
+    if ($choix -eq "1") {
+        $Profile = "dev"
+        Write-Host "Démarrage avec le profil DEV (H2)..." -ForegroundColor Green
+    } else {
+        Write-Host "Démarrage avec le profil PROD (MySQL)..." -ForegroundColor Green
+    }
+
     try {
-        java -jar $JarPath
+        java -jar $JarPath --spring.profiles.active=$Profile
     } catch {
         Write-Host "ERROR during startup: $_" -ForegroundColor Red
         Read-Host "Press Enter to exit"

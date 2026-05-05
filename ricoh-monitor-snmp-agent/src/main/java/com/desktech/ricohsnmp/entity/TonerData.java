@@ -5,7 +5,6 @@ import lombok.Data;
 import lombok.NoArgsConstructor;
 import lombok.AllArgsConstructor;
 import org.hibernate.annotations.CreationTimestamp;
-import org.hibernate.annotations.UpdateTimestamp;
 
 import java.time.LocalDateTime;
 
@@ -13,7 +12,7 @@ import java.time.LocalDateTime;
  * Entité représentant les données de toner d'une imprimante
  */
 @Entity
-@Table(name = "toner_data")
+@Table(name = "counters")
 @Data
 @NoArgsConstructor
 @AllArgsConstructor
@@ -23,7 +22,7 @@ public class TonerData {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    @OneToOne(fetch = FetchType.LAZY)
+    @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "printer_id", nullable = false)
     private Printer printer;
 
@@ -39,13 +38,13 @@ public class TonerData {
     @Column(name = "toner_yellow")
     private Integer tonerYellow; // 0-100%
 
-    @Column(name = "black_pages_count")
+    @Column(name = "bw_count")
     private Long blackPagesCount;
 
-    @Column(name = "color_pages_count")
+    @Column(name = "color_count")
     private Long colorPagesCount;
 
-    @Column(name = "total_pages_count")
+    @Column(name = "total_count")
     private Long totalPagesCount;
 
     @Column(name = "drum_black_remaining")
@@ -64,12 +63,8 @@ public class TonerData {
     private Integer maintenanceKitRemaining; // 0-100%
 
     @CreationTimestamp
-    @Column(name = "created_at", nullable = false, updatable = false)
-    private LocalDateTime createdAt;
-
-    @UpdateTimestamp
-    @Column(name = "updated_at", nullable = false)
-    private LocalDateTime updatedAt;
+    @Column(name = "collected_at", updatable = false)
+    private LocalDateTime collectedAt;
 
     // Méthodes utilitaires
     public boolean isLowToner() {

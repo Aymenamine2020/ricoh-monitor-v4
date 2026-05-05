@@ -1,5 +1,5 @@
 import { createContext, useState, useEffect, useContext } from 'react';
-import api from '../api/axiosConfig.js';
+import { apiAuth } from '../api/axiosConfig.js';
 
 const AuthContext = createContext();
 
@@ -24,7 +24,7 @@ export const AuthProvider = ({ children }) => {
 
   const login = async (username, password) => {
     try {
-      const response = await api.post('/auth/login', { username, password });
+      const response = await apiAuth.post('/auth/login', { username, password });
       const { token } = response.data;
       
       // Decode JWT or use a mock user object since backend usually returns user info
